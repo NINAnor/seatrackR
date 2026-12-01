@@ -21,53 +21,58 @@ downloadFiles <- function(files = NULL,
 
   if (!tibble::is_tibble(files)) files <- tibble::tibble(filename = files)
 
-  archive <- listFileArchive()
-
-  notThere <- files$filename[!(files$filename %in% archive$filesInArchive$filename)]
-  if (length(notThere) > 0) stop(c("Requested files are not in archive: \n", paste(notThere, "\n")))
-
   url <- .getFtpUrl()
 
-  tempEnv <- new.env(parent = as.environment("package:seatrackR"))
+  # parent = as.environment(asNamespace("seatrackR"))
+
+  tempEnv <- new.env()
 
   getFile <- function(x, destFolder = destFolder, overwrite = overwrite) {
+    x <- as.list(x)
+    x$downloaded <- FALSE
     if (!is.null(destFolder)) {
-      filename <- paste0(destFolder, "/", x)
+      full_path <- file.path(destFolder, x$filename)
     } else {
-      filename <- paste(x)
+      full_path <- x$filename
     }
 
-    if (file.exists(filename) & overwrite == F) {
-      warning(paste("File", filename, "already exists, use overwrite = True to overwrite"))
-      return(paste0("File not downloaded: ", filename))
-    } else {
-      tmp <- strsplit(url$url, "//")
-      getUrl <- paste0(tmp[[1]][1], "//", url$pwd, "@", tmp[[1]][2], "/", x)
-      getHandle <- httr::handle(getUrl)
-
-      mess <- lapply(getUrl, factory(function(x) {
-        rawOut <- httr::with_config(
-          httr::config(
-            ssl_verifypeer = F,
-            ssl_verifyhost = F,
-            use_ssl = T
-          ),
-          httr::GET(url = x, handle = getHandle)
-        )
-        assign("rawOut", rawOut, envir = tempEnv)
-      }))
-
-
-      if (!is.null(mess[[1]]$err)) {
-        return(paste(mess[[1]]$err, ":", x))
-      } else {
-        bin <- httr::content(tempEnv$rawOut, type = "raw")
-        writeBin(bin, paste0(destFolder, "/", x))
-      }
-
-      ## Need to include a working positive status message
+    if (file.exists(full_path) && overwrite == FALSE) {
+      warning(paste("File", x$filename, "already exists, use overwrite = True to overwrite"))
+      return(x)
     }
+
+    tmp <- strsplit(url$url, "//")
+    getUrl <- paste0(tmp[[1]][1], "//", url$pwd, "@", tmp[[1]][2], "/", x$filename)
+    getHandle <- httr::handle(getUrl)
+
+
+
+    mess <- lapply(getUrl, factory(function(y) {
+      rawOut <- httr::with_config(
+        httr::config(
+          ssl_verifypeer = FALSE,
+          ssl_verifyhost = FALSE,
+          use_ssl = TRUE
+        ),
+        httr::GET(url = y, handle = getHandle)
+      )
+      assign("rawOut", rawOut, envir = tempEnv)
+    }))
+
+
+    if (!is.null(mess[[1]]$err)) {
+      warning(paste(x$filename,":", mess[[1]]$err))
+      return(x)
+    } else {
+      bin <- httr::content(tempEnv$rawOut, type = "raw")
+      writeBin(bin, full_path)
+    }
+
+    return(x)
+
   }
 
-  apply(files, 1, function(x) getFile(x, overwrite = overwrite, destFolder = destFolder))
+  new_files <- apply(files, 1, function(x) getFile(x, overwrite = overwrite, destFolder = destFolder))
+  new_file_df <- do.call(rbind, lapply(new_files, tibble::as_tibble))
+  return(new_file_df)
 }

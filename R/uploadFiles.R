@@ -36,8 +36,9 @@ uploadFiles <- function(files = NULL,
     stop("Connected user needs to be part of seatrack_writer or admin group")
   }
 
-  fileArchive <- listFileArchive()
+  
   if (overwrite == FALSE) {
+    fileArchive <- listFileArchive()
     to_upload <- files[!basename(files) %in% fileArchive$filesInArchive$filename]
     if (length(files) - length(to_upload) > 0) {
       print(paste(length(files) - length(to_upload), "files already exist in the file archive and will not be uploaded, use overwrite = TRUE to overwrite"))
