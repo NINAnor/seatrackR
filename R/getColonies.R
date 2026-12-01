@@ -29,6 +29,7 @@ getColonies <- function(allLocations = FALSE,
   if (loadGeometries) {
     locations <- locations[!is.na(locations$geom),]
     locations <- sf::st_as_sf(coords = c("lon", "lat"), locations, remove = FALSE)
+    sf::st_crs(locations) <- 4326
   }
   locations$geom <- NULL
   return(locations)

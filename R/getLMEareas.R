@@ -14,6 +14,7 @@ getLMEAreas <- function(loadGeometries = FALSE) {
     if (loadGeometries) {
         lme_areas <- dplyr::filter(lme_areas, !is.na(geom))
         lme_areas$geom <- sf::st_as_sfc(lme_areas$geom, remove = FALSE)
+        sf::st_crs(lme_areas$geom) <- 4326
     } else {
         locations$geom <- NULL
     }

@@ -203,6 +203,7 @@ get_positions <- function(datatype = "GLS",
       con,
       {
         res <- sf::st_read(dsn = con, query = dbplyr::sql_render(res))
+        sf::st_crs(res) <- 4326
       }
     )
   } else {
