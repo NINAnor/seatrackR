@@ -39,6 +39,7 @@
 #' @param polygons Optional sf object with polygons to filter sessions by spatial intersection. Default is NULL.
 #' @param days_intersection If polygons or lme_area is provided, this parameter specifies the minimum number of days of intersection (non-continuous) required for a session to be included in the results. Default is 14.
 #' @param include_sample_info Optional logical indicating whether to include sample information (blood, feathers etc.) in the results. Default is FALSE.
+#' @param filename Filename in format <logger serial number>_<retrieval year>_<logger model>. No extension.
 #' @param as_tibble Logical indicating whether to return the result as a tibble.
 #' @return Either a lazy db query or a tibble containing the filtered logger session information.
 #' @export
@@ -80,6 +81,7 @@ get_session_info <- function(
   lme_area = NULL,
   polygons = NULL,
   days_intersection = 14,
+  filename = NULL,
   as_tibble = TRUE,
   include_sample_info = FALSE
 ) {
