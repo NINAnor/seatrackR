@@ -52,14 +52,19 @@ uploadFiles <- function(files = NULL,
   }
   url <- .getFtpUrl()
 
+  all_results <- data.frame()
   for (x in to_upload) {
     result <- writeFile(x = x, url = url, originFolder = originFolder)
-    if (result == TRUE) {
-      print(paste("Successfully uploaded file: ", x))
-    } else {
-      print(paste("Failed to upload file: ", x))
+    all_results <- rbind(all_results, data.frame(filename = x, uploaded = result))
+  }
+  if (any(all_results$uploaded == FALSE)) {
+    warning(paste(sum(all_results$uploaded == FALSE), "files could not be uploaded"))
+    for (x in all_results$filename[all_results$uploaded == FALSE]) {
+      warning(paste("Could not upload file: ", x))
     }
   }
+
+
   return(invisible())
 }
 
