@@ -98,7 +98,8 @@ get_session_info <- function(
         "shutdown_date_between",
         "dates_deployed_overlap",
         "lme_area",
-        "polygons"
+        "polygons",
+        "days_intersection"
     )]
 
     between_filter_args <- list(
