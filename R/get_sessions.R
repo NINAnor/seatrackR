@@ -37,7 +37,7 @@
 #' @param lme_area Character string. Option to limit selection to one or a set of LME areas. Default is NULL. The available
 #' choices can be seen in the column `name` in the result from the function `getLMEAreas()`.
 #' @param polygons Optional sf object with polygons to filter sessions by spatial intersection. Default is NULL.
-#' @param days_intersection If polygons or lme_area is provided, this parameter specifies the minimum number of days of intersection (non-continuous) required for a session to be included in the results. Default is 14.
+#' @param days_intersection If polygons or lme_area is provided, this parameter specifies the minimum number of days of intersection (non-continuous) required for a session to be included in the results. If multiple logger types are present in the results, this parameter can be a named list with logger types as names and the corresponding minimum number of days of intersection as values. If not provided, the default is 14 days for GLS loggers and 1 day for all other logger types.
 #' @param include_sample_info Optional logical indicating whether to include sample information (blood, feathers etc.) in the results. Default is FALSE.
 #' @param filename Filename in format <logger serial number>_<retrieval year>_<logger model>. No extension.
 #' @param as_tibble Logical indicating whether to return the result as a tibble.
@@ -80,7 +80,7 @@ get_session_info <- function(
   embargoed = FALSE,
   lme_area = NULL,
   polygons = NULL,
-  days_intersection = 14,
+  days_intersection = list(GLS = 14, GPS = 1, `GPS-GSM` = 1),
   filename = NULL,
   as_tibble = TRUE,
   include_sample_info = FALSE
@@ -180,6 +180,11 @@ get_session_info <- function(
 
         all_session_ids <- c()
         for (data_type in all_data_types) {
+            if (!is.list(days_intersection)) {
+                data_days_intersection <- days_intersection
+            } else {
+                data_days_intersection <- days_intersection[[data_type]]
+            }
             data_type_session_ids <- dplyr::filter(session_data_types, logger_type == data_type) %>% pull(session_id)
             session_id_chunks <- split(
                 data_type_session_ids,
@@ -206,7 +211,7 @@ get_session_info <- function(
                 filtered_session_ids <- dplyr::group_by(loc_table, session_id) %>%
                     dplyr::mutate(date = as.Date(date_time)) %>%
                     dplyr::summarise(days_intersect = n_distinct(date)) %>%
-                    dplyr::filter(days_intersect >= days_intersection) %>%
+                    dplyr::filter(days_intersect >= data_days_intersection) %>%
                     dplyr::distinct(session_id) %>%
                     pull(session_id)
                 all_session_ids <- c(all_session_ids, filtered_session_ids)
