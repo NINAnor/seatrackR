@@ -124,7 +124,7 @@ get_session_info <- function(
 
     session_details <- dplyr::tbl(con, dbplyr::in_schema("loggers", source_table))
     session_details <- mutate(session_details,
-        age_deployment_class = ifelse(!is.na(deployment_age) & tolower(deployment_age) %in% c("pullus", "chick", "pull", "juvenile"), "C", "A"),
+        deployment_age_class = ifelse(!is.na(deployment_age) & tolower(deployment_age) %in% c("pullus", "chick", "pull", "juvenile"), "C", "A"),
     ) # Move this to the view
 
     for (i in seq_along(basic_filter_args)) {

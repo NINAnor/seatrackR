@@ -42,7 +42,7 @@ getIndividInfo <- function(colony = NULL,
                            as_tibble = TRUE) {
   checkCon()
 
-      query <- new_get_indiv_info(
+    query <- new_get_indiv_info(
       colony = colony,
       location = location,
       year_tracked = year_tracked,
@@ -87,13 +87,23 @@ new_get_indiv_info <- function(colony = NULL,
     year_tracked = year_tracked,
     species = species,
     status_age = age,
-    age_deployment_class = age_at_deployment,
     session_id = session_id,
     project = project,
+  )
+
+  arg_list_2 <- (
+    age_deployment_class = age_at_deployment,
     deployment_year = deployment_year,
     retrieval_year = retrieval_year
   )
 
+  for (i in seq_along(arg_list)) {
+    val_name <- names(arg_list)[i]
+    value <- arg_list[[i]]
+    if (!is.null(value)) {
+      individ_info_view <- dplyr::filter(individ_info_view, !!rlang::sym(val_name) %in% value)
+    }
+  }
 
   # add deployment age/year for filtering
   db_individ_info_view <- dplyr::tbl(con, dbplyr::in_schema("individuals", "full_status"))
@@ -121,13 +131,14 @@ new_get_indiv_info <- function(colony = NULL,
   individ_info_view <- dplyr::left_join(individ_info_view, select(allocation, session_id, project), by = "session_id", suffix = c("", ".allocation"))
 
 
-  for (i in seq_along(arg_list)) {
-    val_name <- names(arg_list)[i]
-    value <- arg_list[[i]]
+  for (i in seq_along(arg_list_2)) {
+    val_name <- names(arg_list_2)[i]
+    value <- arg_list_2[[i]]
     if (!is.null(value)) {
       individ_info_view <- dplyr::filter(individ_info_view, !!rlang::sym(val_name) %in% value)
     }
   }
+
   if (exclude_embargoed) {
     individ_info_view <- dplyr::filter(individ_info_view, is.na(project) | !grepl("_embargoed", project, fixed = FALSE))
   }
