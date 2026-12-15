@@ -97,6 +97,9 @@ new_get_indiv_info <- function(colony = NULL,
     retrieval_year = retrieval_year
   )
 
+  # add deployment age/year for filtering
+  db_individ_info_view <- dplyr::tbl(con, dbplyr::in_schema("individuals", "full_status"))
+
   for (i in seq_along(arg_list)) {
     val_name <- names(arg_list)[i]
     value <- arg_list[[i]]
@@ -104,9 +107,6 @@ new_get_indiv_info <- function(colony = NULL,
       individ_info_view <- dplyr::filter(individ_info_view, !!rlang::sym(val_name) %in% value)
     }
   }
-
-  # add deployment age/year for filtering
-  db_individ_info_view <- dplyr::tbl(con, dbplyr::in_schema("individuals", "full_status"))
 
   deployments <- db_individ_info_view %>%
     dplyr::filter(event_type == "deployment") %>%
