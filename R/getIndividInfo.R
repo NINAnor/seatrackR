@@ -97,8 +97,9 @@ new_get_indiv_info <- function(colony = NULL,
     retrieval_year = retrieval_year
   )
 
+  individ_info_view <- dplyr::left_join(db_individ_info_view, select(deployments, session_id, age_deployment_class, deployment_year), by = "session_id")
   # add deployment age/year for filtering
-  db_individ_info_view <- dplyr::tbl(con, dbplyr::in_schema("individuals", "full_status"))
+
 
   for (i in seq_along(arg_list)) {
     val_name <- names(arg_list)[i]
@@ -108,6 +109,8 @@ new_get_indiv_info <- function(colony = NULL,
     }
   }
 
+  db_individ_info_view <- dplyr::tbl(con, dbplyr::in_schema("individuals", "full_status"))
+
   deployments <- db_individ_info_view %>%
     dplyr::filter(event_type == "deployment") %>%
     mutate(
@@ -115,7 +118,7 @@ new_get_indiv_info <- function(colony = NULL,
       deployment_year = lubridate::year(status_date)
     )
 
-  individ_info_view <- dplyr::left_join(db_individ_info_view, select(deployments, session_id, age_deployment_class, deployment_year), by = "session_id")
+  
 
   # add retrieval info
   retrievals <- db_individ_info_view %>%
