@@ -88,10 +88,10 @@ new_get_indiv_info <- function(colony = NULL,
     species = species,
     status_age = age,
     session_id = session_id,
-    project = project,
+    project = project
   )
 
-  arg_list_2 <- (
+  arg_list_2 <- list(
     age_deployment_class = age_at_deployment,
     deployment_year = deployment_year,
     retrieval_year = retrieval_year
